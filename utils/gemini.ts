@@ -372,17 +372,14 @@ const calculateExpectedChoiceWorthiness = (
 }
 
 export const generateDecisionTree = async (
-  question: string
+  question: string,
+  apiKey: string
 ): Promise<GeminiResponse> => {
-  const config = useRuntimeConfig()
-  const apiKey = config.public.geminiApiKey
   if (!apiKey) {
-    throw new Error(
-      'NUXT_PUBLIC_GEMINI_API_KEY not found in environment variables'
-    )
+    throw new Error('API key is required')
   }
 
-  const modelName = 'gemini-2.0-flash-thinking-exp-01-21' // 'gemini-2.0-flash'
+  const modelName = 'gemini-3-flash-preview'
 
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,

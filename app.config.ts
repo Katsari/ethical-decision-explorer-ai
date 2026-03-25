@@ -1,10 +1,14 @@
 export default defineAppConfig({
   ui: {
     notifications: {
-      // Show toasts at the top right of the screen
       position: 'top-0 bottom-[unset]',
     },
-    primary: 'indigo',
-    gray: 'slate',
+    notification: {
+      background: 'bg-white',
+      ring: 'ring-1 ring-stone-200',
+      shadow: 'shadow-md',
+    },
+    primary: 'amber',
+    gray: 'stone',
   },
 })

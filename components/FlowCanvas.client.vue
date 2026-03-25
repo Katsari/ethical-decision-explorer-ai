@@ -8,14 +8,15 @@
     :default-edge-options="{
       type: 'smoothstep',
       animated: true,
-      style: { stroke: '#2563eb' },
-      labelStyle: { fontSize: 12 },
+      style: { stroke: '#c4a44e', strokeWidth: 2 },
+      labelStyle: { fontSize: 11, fontFamily: 'Outfit, system-ui, sans-serif' },
     }"
     @node-click="onNodeClick"
     @pane-click="onPaneClick"
-    class="bg-gray-900 w-full h-full"
+    class="w-full h-full"
+    style="background: var(--bg-deep)"
   >
-    <Background />
+    <Background :gap="20" :size="1.5" pattern-color="#c4c0bb" />
     <Controls />
   </VueFlow>
 </template>
@@ -30,11 +31,11 @@ import {
   type MouseTouchEvent,
 } from '@vue-flow/core'
 import type { Component } from 'vue'
-import { computed, markRaw } from 'vue'
+import { markRaw } from 'vue'
 import DecisionNode from './DecisionNode.vue'
 import type { DecisionNode as Node } from '~/types'
 
-const { onInit, fitView, zoomTo, onNodesChange } = useVueFlow()
+const { onInit, fitView, onNodesChange } = useVueFlow()
 
 const props = defineProps<{
   nodes: Node[]
@@ -50,12 +51,11 @@ const nodeTypes: Record<string, Component> = {
   decision: markRaw(DecisionNode),
 }
 
-onInit((instance) => {
+onInit(() => {
   fitView()
 })
 
 onNodesChange((changes) => {
-  // if more than 2 nodes have changed, it means the tree was generated
   if (changes.length > 2) {
     fitView()
   }

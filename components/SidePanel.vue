@@ -2,68 +2,90 @@
   <div
     v-if="selectedNode"
     :class="[
-      'fixed inset-y-0 right-0 w-full sm:w-[28rem] md:w-[36rem] bg-gray-900/90 backdrop-blur-sm border-l border-gray-800 h-full flex flex-col z-50 overflow-hidden',
+      'fixed inset-y-0 right-0 w-full sm:w-[28rem] md:w-[36rem] side-panel h-full flex flex-col z-50 overflow-hidden',
       isVisible ? 'animate-slide-in' : 'animate-slide-out',
     ]"
   >
     <!-- Close button -->
-    <div class="flex justify-end pr-2 pt-2">
-      <UButton
-        icon="i-heroicons-x-mark"
-        color="gray"
-        variant="ghost"
+    <div class="flex justify-end pr-3 pt-3">
+      <button
         @click="handleClose"
-        class="mr-2 mt-2"
-      />
+        class="p-2 rounded-lg transition-colors"
+        style="color: var(--text-faint)"
+        @mouseenter="($event.target as HTMLElement).style.color = 'var(--accent-gold)'"
+        @mouseleave="($event.target as HTMLElement).style.color = 'var(--text-faint)'"
+      >
+        <UIcon name="i-heroicons-x-mark" class="w-5 h-5" />
+      </button>
     </div>
 
-    <div class="flex-1 overflow-y-auto p-4 sm:p-6">
+    <div class="flex-1 overflow-y-auto px-5 sm:px-7 pb-8">
       <template v-if="selectedNode">
-        <h2 class="text-xl font-semibold mb-4 text-gray-100">
+        <!-- Node type -->
+        <span
+          class="font-body text-xs font-medium uppercase tracking-widest"
+          :style="{ color: nodeTypeColor }"
+        >
+          {{ nodeTypeLabel }}
+        </span>
+
+        <!-- Title -->
+        <h2 class="font-display text-3xl font-semibold mt-2 mb-3" style="color: var(--text-warm)">
           {{ selectedNode.label }}
         </h2>
 
-        <p class="text-gray-400 mb-6">
+        <!-- Description -->
+        <p class="font-body text-base leading-relaxed mb-5" style="color: var(--text-muted)">
           {{ selectedNode.description }}
         </p>
 
+        <!-- ═══ ROOT NODE ═══ -->
         <template v-if="selectedNode.id === 'root'">
-          <!-- Root Node content -->
-          <div class="space-y-6">
-            <!-- Ethical theory credences -->
-            <div v-if="selectedNode.frameworkCredences" class="space-y-3">
-              <h3 class="font-medium text-gray-100 text-lg">
+          <div class="space-y-8">
+            <!-- Framework credences -->
+            <div v-if="selectedNode.frameworkCredences" class="space-y-4">
+              <h3 class="font-display text-xl font-semibold" style="color: var(--text-warm)">
                 Ethical Theory Credences
               </h3>
-              <div class="flex flex-wrap gap-2">
-                <UBadge
+              <div class="space-y-3">
+                <div
                   v-for="(credence, name) in selectedNode.frameworkCredences"
                   :key="name"
-                  :color="getFrameworkColor(name)"
-                  variant="solid"
-                  size="lg"
+                  class="space-y-1"
                 >
-                  {{ formatFrameworkName(name) }}: {{ credence }}%
-                </UBadge>
+                  <div class="flex justify-between items-center">
+                    <span class="font-body text-base font-medium" :style="{ color: getFrameworkHex(name as string) }">
+                      {{ formatFrameworkName(name as string) }}
+                    </span>
+                    <span class="font-body text-sm" style="color: var(--text-faint)">{{ credence }}%</span>
+                  </div>
+                  <div class="h-2 rounded-full overflow-hidden" style="background: var(--border-warm)">
+                    <div
+                      class="h-full rounded-full transition-all duration-700 ease-out"
+                      :style="{ width: credence + '%', background: getFrameworkHex(name as string) }"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Available choices -->
-            <div class="space-y-3">
-              <h3 class="font-medium text-gray-100 text-lg">
-                Available Choices
+            <!-- Choices -->
+            <div class="space-y-4">
+              <h3 class="font-display text-xl font-semibold" style="color: var(--text-warm)">
+                Available Paths
               </h3>
               <div
                 v-for="(choice, index) in (selectedNode!.choices as Choice[])"
                 :key="index"
-                class="bg-gray-800/50 rounded-lg p-4"
+                class="side-panel__framework-card"
               >
-                <div class="text-gray-100">{{ choice.text }}</div>
+                <div class="font-body text-base" style="color: var(--text-warm)">{{ choice.text }}</div>
               </div>
             </div>
           </div>
         </template>
 
+        <!-- ═══ DECISION NODE ═══ -->
         <template
           v-else-if="
             selectedNode.id !== 'root' &&
@@ -71,293 +93,150 @@
             selectedNode.choices.length > 0
           "
         >
-          <!-- Decision Node content -->
-          <div class="space-y-6">
-            <h3 class="font-medium text-gray-100 text-lg">Ethical Analysis</h3>
+          <div class="space-y-8">
             <div
               v-for="(choice, index) in (selectedNode!.choices as Choice[])"
               :key="index"
-              class="bg-gray-800/50 rounded-lg p-4 space-y-4"
+              class="space-y-6"
             >
-              <!-- Choice text -->
-              <div class="text-gray-100 font-medium">{{ choice.text }}</div>
-
-              <!-- Framework analysis -->
-              <div v-if="choice.frameworkWeights" class="space-y-4">
+              <div v-if="choice.frameworkWeights" class="space-y-6">
                 <!-- Expected choice-worthiness -->
-                <div class="space-y-2">
-                  <h4 class="text-sm font-medium text-gray-400">
-                    Expected Choice-Worthiness
-                  </h4>
-                  <div class="flex items-center gap-2">
-                    <UBadge
-                      :color="
-                        getChoiceWorthinessColor(
-                          choice.expectedChoiceWorthiness
-                        )
-                      "
-                      variant="solid"
-                      size="lg"
-                    >
-                      {{ choice.expectedChoiceWorthiness.toFixed(1) }}
-                    </UBadge>
-                  </div>
+                <div class="flex items-center justify-between px-4 py-3 rounded-lg" style="background: var(--bg-card); border: 1px solid var(--border-warm)">
+                  <span class="font-body text-base" style="color: var(--text-muted)">Expected Choice-Worthiness</span>
+                  <span
+                    class="font-body text-xl font-bold"
+                    :style="{ color: getWorthinessHex(choice.expectedChoiceWorthiness) }"
+                  >
+                    {{ choice.expectedChoiceWorthiness.toFixed(1) }}
+                  </span>
                 </div>
 
-                <!-- Ethical Theory Analysis -->
-                <div class="space-y-2">
-                  <h4 class="text-sm font-medium text-gray-400">
-                    Ethical Theory Analysis
+                <!-- Framework analysis cards -->
+                <div class="space-y-3">
+                  <h4 class="font-body text-xs font-medium uppercase tracking-widest" style="color: var(--text-faint)">
+                    Framework Analysis
                   </h4>
-                  <div class="space-y-3">
-                    <!-- Utilitarianism -->
-                    <div
-                      v-if="choice.frameworkWeights.utilitarianism"
-                      class="bg-yellow-500/10 p-3 rounded-lg"
-                    >
-                      <div class="flex justify-between items-center mb-2">
-                        <span class="text-yellow-400 font-medium"
-                          >Utilitarianism</span
-                        >
-                        <div class="flex gap-2">
-                          <UBadge color="yellow" variant="outline">
-                            Choice-worthiness:
-                            {{
-                              choice.frameworkWeights.utilitarianism
-                                .choiceWorthiness
-                            }}
-                          </UBadge>
-                        </div>
-                      </div>
-                      <p class="text-sm text-gray-400">
-                        {{ choice.frameworkWeights.utilitarianism.explanation }}
-                      </p>
-                    </div>
 
-                    <!-- Deontology -->
-                    <div
-                      v-if="choice.frameworkWeights.deontology"
-                      class="bg-blue-500/10 p-3 rounded-lg"
-                    >
-                      <div class="flex justify-between items-center mb-2">
-                        <span class="text-blue-400 font-medium"
-                          >Deontology</span
-                        >
-                        <div class="flex gap-2">
-                          <UBadge color="blue" variant="outline">
-                            Choice-worthiness:
-                            {{
-                              choice.frameworkWeights.deontology
-                                .choiceWorthiness
-                            }}
-                          </UBadge>
-                        </div>
-                      </div>
-                      <p class="text-sm text-gray-400">
-                        {{ choice.frameworkWeights.deontology.explanation }}
-                      </p>
+                  <template
+                    v-for="(fw, fwName) in choice.frameworkWeights"
+                    :key="fwName"
+                  >
+                  <div
+                    v-if="fw"
+                    class="side-panel__framework-card"
+                    :style="{ borderLeftWidth: '3px', borderLeftColor: getFrameworkHex(fwName as string) }"
+                  >
+                    <div class="flex justify-between items-center mb-2">
+                      <span class="font-body text-base font-semibold" :style="{ color: getFrameworkHex(fwName as string) }">
+                        {{ formatFrameworkName(fwName as string) }}
+                      </span>
+                      <span class="font-body text-sm font-semibold" style="color: var(--text-warm)">
+                        {{ fw.choiceWorthiness }}
+                      </span>
                     </div>
-
-                    <!-- Virtue Ethics -->
-                    <div
-                      v-if="choice.frameworkWeights.virtueEthics"
-                      class="bg-green-500/10 p-3 rounded-lg"
-                    >
-                      <div class="flex justify-between items-center mb-2">
-                        <span class="text-green-400 font-medium"
-                          >Virtue Ethics</span
-                        >
-                        <div class="flex gap-2">
-                          <UBadge color="green" variant="outline">
-                            Choice-worthiness:
-                            {{
-                              choice.frameworkWeights.virtueEthics
-                                .choiceWorthiness
-                            }}
-                          </UBadge>
-                        </div>
-                      </div>
-                      <p class="text-sm text-gray-400">
-                        {{ choice.frameworkWeights.virtueEthics.explanation }}
-                      </p>
-                    </div>
-
-                    <!-- Contractualism -->
-                    <div
-                      v-if="choice.frameworkWeights.contractualism"
-                      class="bg-purple-500/10 p-3 rounded-lg"
-                    >
-                      <div class="flex justify-between items-center mb-2">
-                        <span class="text-purple-400 font-medium"
-                          >Contractualism</span
-                        >
-                        <div class="flex gap-2">
-                          <UBadge color="purple" variant="outline">
-                            Choice-worthiness:
-                            {{
-                              choice.frameworkWeights.contractualism
-                                .choiceWorthiness
-                            }}
-                          </UBadge>
-                        </div>
-                      </div>
-                      <p class="text-sm text-gray-400">
-                        {{ choice.frameworkWeights.contractualism.explanation }}
-                      </p>
-                    </div>
-
-                    <!-- Care Ethics -->
-                    <div
-                      v-if="choice.frameworkWeights.careEthics"
-                      class="bg-pink-500/10 p-3 rounded-lg"
-                    >
-                      <div class="flex justify-between items-center mb-2">
-                        <span class="text-pink-400 font-medium"
-                          >Care Ethics</span
-                        >
-                        <div class="flex gap-2">
-                          <UBadge color="pink" variant="outline">
-                            Choice-worthiness:
-                            {{
-                              choice.frameworkWeights.careEthics
-                                .choiceWorthiness
-                            }}
-                          </UBadge>
-                        </div>
-                      </div>
-                      <p class="text-sm text-gray-400">
-                        {{ choice.frameworkWeights.careEthics.explanation }}
-                      </p>
-                    </div>
+                    <p class="font-body text-sm leading-relaxed" style="color: var(--text-muted)">
+                      {{ fw.explanation }}
+                    </p>
                   </div>
+                  </template>
                 </div>
 
                 <!-- Moral Parliament analysis -->
                 <div v-if="choice.moralParliament" class="space-y-3">
-                  <h4 class="text-sm font-medium text-gray-400">
+                  <h4 class="font-body text-xs font-medium uppercase tracking-widest" style="color: var(--text-faint)">
                     Stakeholder Analysis
                   </h4>
-                  <div class="bg-gray-800/50 p-3 rounded-lg space-y-3">
-                    <div class="flex items-center justify-between">
-                      <span class="text-gray-300">Consensus Score</span>
-                      <UBadge
-                        :color="
-                          getConsensusColor(
-                            choice.moralParliament.consensusScore
-                          )
-                        "
-                        variant="solid"
-                      >
-                        {{ choice.moralParliament.consensusScore }}/10
-                      </UBadge>
-                    </div>
-                    <p class="text-sm text-gray-400">
-                      {{ choice.moralParliament.summary }}
-                    </p>
 
-                    <!-- Stakeholder votes -->
-                    <div class="space-y-2 mt-3">
-                      <h5 class="text-xs font-medium text-gray-500">
-                        Stakeholder Perspectives
-                      </h5>
-                      <div
-                        v-for="vote in choice.moralParliament.stakeholderVotes"
-                        :key="vote.stakeholder"
-                        class="bg-gray-900/50 p-2 rounded"
-                      >
-                        <div class="flex justify-between items-center mb-1">
-                          <span class="text-sm text-gray-300">{{
-                            vote.stakeholder
-                          }}</span>
-                          <UBadge
-                            :color="
-                              vote.support >= 7
-                                ? 'green'
-                                : vote.support >= 4
-                                ? 'yellow'
-                                : 'red'
-                            "
-                          >
-                            {{ vote.support }}/10
-                          </UBadge>
-                        </div>
-                        <div class="text-xs text-gray-500">
-                          {{ vote.perspective }}
-                        </div>
-                        <div class="text-xs text-gray-400 mt-1">
-                          {{ vote.reasoning }}
-                        </div>
+                  <!-- Consensus score -->
+                  <div class="flex items-center justify-between px-4 py-3 rounded-lg" style="background: var(--bg-card); border: 1px solid var(--border-warm)">
+                    <span class="font-body text-base" style="color: var(--text-muted)">Consensus Score</span>
+                    <span
+                      class="font-body text-xl font-bold"
+                      :style="{ color: getConsensusHex(choice.moralParliament.consensusScore) }"
+                    >
+                      {{ choice.moralParliament.consensusScore }}/10
+                    </span>
+                  </div>
+
+                  <!-- Summary -->
+                  <p class="font-body text-sm leading-relaxed" style="color: var(--text-muted)">
+                    {{ choice.moralParliament.summary }}
+                  </p>
+
+                  <!-- Stakeholder votes -->
+                  <div class="space-y-2">
+                    <div
+                      v-for="vote in choice.moralParliament.stakeholderVotes"
+                      :key="vote.stakeholder"
+                      class="side-panel__framework-card"
+                    >
+                      <div class="flex justify-between items-center mb-1.5">
+                        <span class="font-body text-sm font-medium" style="color: var(--text-warm)">
+                          {{ vote.stakeholder }}
+                        </span>
+                        <span
+                          class="font-body text-sm font-semibold"
+                          :style="{
+                            color: getConsensusHex(vote.support),
+                          }"
+                        >
+                          {{ vote.support }}/10
+                        </span>
                       </div>
+                      <p class="font-body text-sm italic mb-1" style="color: var(--text-faint)">
+                        {{ vote.perspective }}
+                      </p>
+                      <p class="font-body text-sm leading-relaxed" style="color: var(--text-muted)">
+                        {{ vote.reasoning }}
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <!-- Ethical analysis -->
+              <!-- Overall analysis -->
               <div v-if="choice.analysis" class="space-y-2">
-                <h4 class="text-sm font-medium text-gray-400">
+                <h4 class="font-body text-xs font-medium uppercase tracking-widest" style="color: var(--text-faint)">
                   Overall Analysis
                 </h4>
-                <p class="text-sm text-gray-300">{{ choice.analysis }}</p>
+                <p class="font-body text-sm leading-relaxed" style="color: var(--text-muted)">
+                  {{ choice.analysis }}
+                </p>
               </div>
+
+              <!-- Divider between choices -->
+              <div
+                v-if="index < (selectedNode!.choices as Choice[]).length - 1"
+                class="border-t my-2"
+                style="border-color: var(--border-warm)"
+              />
             </div>
           </div>
         </template>
 
+        <!-- ═══ OUTCOME NODE ═══ -->
         <template
           v-else-if="selectedNode!.id !== 'root' && selectedNode!.choices?.length === 0 && selectedNode!.ethicalImplications"
         >
-          <!-- Consequence Node Content -->
-          <div class="space-y-4 mt-6">
-            <h3 class="font-medium text-gray-100 text-lg">
+          <div class="space-y-4">
+            <h3 class="font-display text-xl font-semibold" style="color: var(--text-warm)">
               Ethical Implications
             </h3>
-            <div class="bg-gray-800/50 rounded-lg p-4">
-              <p class="text-sm text-gray-300">
+            <div class="side-panel__framework-card">
+              <p class="font-body text-base leading-relaxed" style="color: var(--text-muted)">
                 {{ selectedNode!.ethicalImplications }}
               </p>
             </div>
           </div>
         </template>
       </template>
-      <p v-else class="text-gray-400 text-center mt-8">
+
+      <p v-else class="font-body text-center mt-8" style="color: var(--text-faint)">
         Select a node to view details
       </p>
     </div>
   </div>
 </template>
-
-<style>
-@keyframes slide-in {
-  from {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slide-out {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-}
-
-.animate-slide-in {
-  animation: slide-in 0.3s ease-out;
-}
-
-.animate-slide-out {
-  animation: slide-out 0.3s ease-out;
-}
-</style>
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
@@ -367,12 +246,7 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const {
-  getChoiceWorthinessColor,
-  getConsensusColor,
-  getFrameworkColor,
-  formatFrameworkName,
-} = useEthicalScores()
+const { formatFrameworkName, getFrameworkHex, getWorthinessHex, getConsensusHex } = useEthicalScores()
 
 const props = defineProps<{
   selectedNode: SelectedNode | null
@@ -380,13 +254,25 @@ const props = defineProps<{
 
 const isVisible = ref(true)
 
+const nodeTypeLabel = computed(() => {
+  if (!props.selectedNode) return ''
+  if (props.selectedNode.id === 'root') return 'Dilemma'
+  if (props.selectedNode.choices?.length === 0) return 'Outcome'
+  return 'Decision Point'
+})
+
+const nodeTypeColor = computed(() => {
+  if (!props.selectedNode) return 'var(--text-faint)'
+  if (props.selectedNode.id === 'root') return 'var(--accent-gold)'
+  if (props.selectedNode.choices?.length === 0) return 'var(--text-faint)'
+  return 'var(--text-muted)'
+})
+
 function handleClose() {
   isVisible.value = false
-  // Wait for animation to complete before emitting close
   setTimeout(() => emit('close'), 300)
 }
 
-// Reset visibility when node changes
 watch(
   () => props.selectedNode,
   () => {

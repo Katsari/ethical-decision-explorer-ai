@@ -1,1 +1,4 @@
+User-agent: *
+Allow: /
 
+Sitemap: https://ethical-decision-explorer.pages.dev/sitemap.xml

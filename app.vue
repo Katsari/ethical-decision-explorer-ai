@@ -1,56 +1,83 @@
 <template>
-  <div class="h-screen flex flex-col bg-gray-950">
-    <div
-      class="flex flex-col md:flex-row items-center space-x-4 gap-4 py-3 px-4 bg-gray-900"
-    >
-      <!-- Logo + Name + GitHub -->
-      <div
-        class="flex items-center w-full md:w-auto justify-between md:justify-start self-start"
-      >
-        <div class="flex items-center gap-3">
-          <img
-            src="/logo.svg"
-            alt="Ethical Decision Explorer Logo"
-            class="h-10 w-10"
-          />
-          <h1 class="text-white text-md font-semibold whitespace-nowrap">
-            Ethical Decision Explorer
-          </h1>
+  <div class="h-screen flex flex-col" style="background: var(--bg-deep)">
+    <!-- Header (hidden during welcome) -->
+    <header v-show="!showWelcome" class="app-header relative z-10">
+      <div class="flex flex-col md:flex-row items-center gap-4 py-3 px-5">
+        <!-- Logo + Name + GitHub -->
+        <div
+          class="flex items-center w-full md:w-auto justify-between md:justify-start self-start"
+        >
+          <div class="flex items-center gap-3">
+            <img
+              src="/logo.svg"
+              alt="Ethical Decision Explorer Logo"
+              class="h-9 w-9 drop-shadow-lg"
+            />
+            <h1 class="font-display text-xl font-semibold tracking-wide" style="color: var(--text-warm)">
+              Ethical Decision Explorer
+            </h1>
+          </div>
+
+          <!-- GitHub icon (mobile) -->
+          <a
+            href="https://github.com/Katsari/ethical-decision-explorer-ai"
+            target="_blank"
+            rel="noopener"
+            class="transition-colors flex-shrink-0 md:hidden"
+            style="color: var(--text-faint)"
+            @mouseenter="($event.target as HTMLElement).style.color = 'var(--accent-gold)'"
+            @mouseleave="($event.target as HTMLElement).style.color = 'var(--text-faint)'"
+          >
+            <UIcon name="i-line-md-github-loop" class="h-5 w-5" />
+          </a>
         </div>
 
-        <!-- GitHub icon -->
-        <a
-          href="https://github.com/Katsari/ethical-decision-explorer-ai"
-          target="_blank"
-          rel="noopener"
-          class="text-gray-400 hover:text-white transition-colors flex-shrink-0 md:hidden"
-        >
-          <UIcon name="i-line-md-github-loop" class="h-6 w-6" />
-        </a>
-      </div>
+        <!-- Question Interface -->
+        <div class="w-full flex-1 flex items-center gap-3">
+          <QuestionInterface
+            :is-loading="isLoading"
+            @submit="handleQuestionSubmit"
+            class="flex-1"
+          />
 
-      <!-- Question Interface -->
-      <div class="w-full flex-1 flex items-center gap-4">
-        <QuestionInterface
-          :is-loading="isLoading"
-          @submit="handleQuestionSubmit"
-          class="flex-1"
-        />
+          <!-- API Key indicator -->
+          <UTooltip :text="hasApiKey ? 'Gemini API key set. Click to change.' : 'No Gemini API key set'">
+            <button
+              @click="showApiKeyForm = true"
+              class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs flex-shrink-0 transition-all duration-200 border"
+              :class="hasApiKey
+                ? 'border-amber-300/60 hover:border-amber-400/80'
+                : 'border-transparent hover:border-stone-300'"
+              :style="hasApiKey
+                ? 'color: var(--accent-gold); background: rgba(154, 123, 45, 0.06)'
+                : 'color: var(--text-faint); background: transparent'"
+            >
+              <UIcon name="i-heroicons-key" class="w-4 h-4" />
+              <span class="hidden sm:inline font-body">{{ hasApiKey ? 'Key set' : 'No key' }}</span>
+            </button>
+          </UTooltip>
 
-        <!-- GitHub icon on desktop -->
-        <a
-          href="https://github.com/Katsari/ethical-decision-explorer-ai"
-          target="_blank"
-          rel="noopener"
-          class="hidden md:block ml-8 text-gray-400 hover:text-white transition-colors flex-shrink-0 self-start"
-        >
-          <UIcon name="i-line-md-github-loop" class="h-6 w-6" />
-        </a>
+          <!-- GitHub icon (desktop) -->
+          <a
+            href="https://github.com/Katsari/ethical-decision-explorer-ai"
+            target="_blank"
+            rel="noopener"
+            class="hidden md:block transition-colors flex-shrink-0"
+            style="color: var(--text-faint)"
+            @mouseenter="($event.target as HTMLElement).style.color = 'var(--accent-gold)'"
+            @mouseleave="($event.target as HTMLElement).style.color = 'var(--text-faint)'"
+          >
+            <UIcon name="i-line-md-github-loop" class="h-5 w-5" />
+          </a>
+        </div>
       </div>
-    </div>
+    </header>
+
+    <!-- API Key Modal -->
+    <ApiKeyForm v-if="showApiKeyForm" @submit="handleApiKeySubmit" @close="showApiKeyForm = false" />
 
     <div class="flex-1 flex flex-col overflow-hidden">
-      <div class="flex-1 overflow-hidden">
+      <div class="flex-1 overflow-hidden relative">
         <ClientOnly>
           <FlowCanvas
             :nodes="nodes"
@@ -61,6 +88,14 @@
             @update:edges="edges = $event"
           />
         </ClientOnly>
+
+        <!-- Welcome overlay -->
+        <WelcomeState
+          :visible="showWelcome"
+          :is-loading="isLoading"
+          @submit="handleWelcomeSubmit"
+          @dismiss="showWelcome = false"
+        />
 
         <SidePanel
           v-if="showSidePanel"
@@ -87,16 +122,37 @@ import {
 } from '~/data/ethicalScenarios'
 
 const { fitView } = useVueFlow()
+const { apiKey, hasApiKey, setApiKey } = useApiKey()
 
 const isLoading = ref(false)
 const selectedNode = ref<any>(null)
 const showSidePanel = ref(false)
+const showApiKeyForm = ref(false)
+const pendingQuestion = ref<string | null>(null)
+const showWelcome = ref(true)
 
 // Set initial nodes and edges
 const nodes = ref<Node[]>(scenarioNodes)
 const edges = ref<Edge[]>(scenarioEdges)
 
+const handleApiKeySubmit = (key: string) => {
+  setApiKey(key)
+  showApiKeyForm.value = false
+  if (pendingQuestion.value) {
+    handleQuestionSubmit(pendingQuestion.value)
+    pendingQuestion.value = null
+  }
+}
+
 const handleQuestionSubmit = async (question: string) => {
+  showWelcome.value = false
+
+  if (!hasApiKey.value) {
+    pendingQuestion.value = question
+    showApiKeyForm.value = true
+    return
+  }
+
   isLoading.value = true
 
   useToast().add({
@@ -106,7 +162,7 @@ const handleQuestionSubmit = async (question: string) => {
   })
 
   try {
-    const result = await generateDecisionTree(question)
+    const result = await generateDecisionTree(question, apiKey.value)
 
     // Create a map to store the level of each node in the tree
     const nodeLevels = new Map()
@@ -116,7 +172,6 @@ const handleQuestionSubmit = async (question: string) => {
       nodeLevels.set(nodeId, level)
       const node = result.nodes.find((n) => n.id === nodeId)
       if (node) {
-        // Process each choice, incrementing the level for child nodes
         node.choices?.forEach((choice) => {
           if (!nodeLevels.has(choice.targetNodeId)) {
             processNode(choice.targetNodeId, level + 1)
@@ -125,16 +180,13 @@ const handleQuestionSubmit = async (question: string) => {
       }
     }
 
-    // Start processing from the root node at level 0
     processNode('root', 0)
 
-    // Calculate the width (number of nodes) at each level
     const levelWidths = new Map()
     nodeLevels.forEach((level, nodeId) => {
       levelWidths.set(level, (levelWidths.get(level) || 0) + 1)
     })
 
-    // Position nodes based on their level and position within level
     const levelPositions = new Map()
     const newNodes = result.nodes.map((node) => {
       const level = nodeLevels.get(node.id)
@@ -188,6 +240,11 @@ const handleQuestionSubmit = async (question: string) => {
   } finally {
     isLoading.value = false
   }
+}
+
+const handleWelcomeSubmit = (question: string) => {
+  showWelcome.value = false
+  handleQuestionSubmit(question)
 }
 
 const handleNodeClick = (_: any, node: any) => {

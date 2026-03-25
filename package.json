@@ -22,8 +22,9 @@
     "vue-router": "latest"
   },
   "devDependencies": {
-    "@iconify-json/line-md": "^1.2.5",
     "@iconify-json/heroicons": "^1.2.2",
+    "@iconify-json/line-md": "^1.2.5",
+    "baseline-browser-mapping": "^2.10.10",
     "typescript": "^5.7.3"
   }
 }

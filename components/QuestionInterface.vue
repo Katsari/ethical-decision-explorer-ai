@@ -1,31 +1,31 @@
 <template>
   <form @submit="handleSubmit">
     <div class="w-full">
-      <div
-        class="flex space-x-4 items-center bg-gray-800 rounded-lg p-2 w-full xl:w-8/12 2xl:w-6/12 mx-auto"
-      >
+      <div class="question-input-wrapper flex items-center gap-3 p-2.5 w-full xl:w-8/12 2xl:w-6/12 mx-auto">
         <UTextarea
           autoresize
           id="question"
           v-model="question"
-          placeholder="Enter your ethical dilemma"
-          class="flex-1 no-scrollbar"
+          placeholder="Pose your ethical dilemma..."
+          class="flex-1 no-scrollbar font-body"
           variant="none"
           :rows="1"
           :maxrows="4"
           :padded="false"
           size="xl"
           :ui="{
-            placeholder: 'placeholder-red-400 dark:placeholder-gray-300',
+            placeholder: 'placeholder-stone-400',
+            base: 'font-body',
           }"
         />
         <UButton
           type="submit"
           :loading="isLoading"
           :disabled="isLoading || !question.trim()"
-          class="self-end"
+          class="self-end font-body font-medium rounded-lg"
+          size="md"
         >
-          {{ isLoading ? 'Analyzing' : 'Generate Tree' }}
+          {{ isLoading ? 'Analyzing...' : 'Generate' }}
         </UButton>
       </div>
     </div>
@@ -56,6 +56,8 @@ const handleSubmit = async (e: Event) => {
 .no-scrollbar :deep(textarea) {
   scrollbar-width: none;
   -ms-overflow-style: none;
+  font-family: 'Outfit', system-ui, sans-serif;
+  color: var(--text-warm);
 }
 
 .no-scrollbar :deep(textarea::-webkit-scrollbar) {

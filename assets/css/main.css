@@ -1,0 +1,228 @@
+/* ═══════════════════════════════════════════════════
+   Ethical Decision Explorer — Elegant Light
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  --bg-deep: #f8f7f6;
+  --bg-surface: #f2f0ee;
+  --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8f7f6;
+  --accent-gold: #9a7b2d;
+  --accent-gold-bright: #7d6320;
+  --accent-gold-dim: #c4a44e;
+  --text-warm: #1c1917;
+  --text-muted: #57534e;
+  --text-faint: #a8a29e;
+  --border-warm: #e7e5e4;
+  --border-warm-light: #d6d3d1;
+}
+
+/* ─── Base ─── */
+html {
+  font-family: 'Outfit', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-warm);
+}
+
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-warm-light);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-warm);
+}
+
+/* ─── Vue Flow overrides ─── */
+.vue-flow {
+  background: var(--bg-deep) !important;
+}
+
+.vue-flow__background {
+  opacity: 1;
+}
+
+.vue-flow__edge-path {
+  stroke: var(--accent-gold-dim) !important;
+  stroke-width: 2 !important;
+}
+
+.vue-flow__edge.animated .vue-flow__edge-path {
+  stroke-dasharray: 8 4;
+  animation: edgeFlow 1.5s linear infinite;
+}
+
+@keyframes edgeFlow {
+  to { stroke-dashoffset: -12; }
+}
+
+.vue-flow__edge-textbg {
+  fill: var(--bg-elevated) !important;
+  rx: 4;
+}
+
+.vue-flow__edge-text {
+  fill: var(--text-muted) !important;
+  font-family: 'Outfit', system-ui, sans-serif !important;
+  font-size: 11px !important;
+}
+
+.vue-flow__controls {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-warm) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.vue-flow__controls-button {
+  background: transparent !important;
+  border-color: var(--border-warm) !important;
+  color: var(--text-muted) !important;
+  fill: var(--text-muted) !important;
+  transition: all 0.2s ease;
+}
+
+.vue-flow__controls-button:hover {
+  background: var(--bg-card-hover) !important;
+  color: var(--accent-gold) !important;
+  fill: var(--accent-gold) !important;
+}
+
+.vue-flow__controls-button svg {
+  fill: inherit !important;
+}
+
+/* ─── Decision node styling ─── */
+.decision-node {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.decision-node:hover {
+  border-color: var(--border-warm-light);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.decision-node--selected {
+  border-color: var(--accent-gold-dim) !important;
+  box-shadow: 0 0 0 2px var(--accent-gold-dim), 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.decision-node__accent {
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-gold-dim), var(--accent-gold), var(--accent-gold-dim));
+}
+
+.decision-node__accent--root {
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+}
+
+.decision-node__accent--outcome {
+  height: 3px;
+  background: linear-gradient(90deg, var(--border-warm), var(--text-faint), var(--border-warm));
+}
+
+/* ─── Framework color bars ─── */
+.fw-bar {
+  height: 4px;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+.fw-bar--utilitarian { background: #9a7b2d; }
+.fw-bar--deontology { background: #456b8a; }
+.fw-bar--virtue { background: #4d7a4d; }
+.fw-bar--contract { background: #6f5294; }
+.fw-bar--care { background: #a05068; }
+
+/* ─── Side panel ─── */
+.side-panel {
+  background: linear-gradient(180deg, #ffffff 0%, var(--bg-surface) 100%);
+  border-left: 1px solid var(--border-warm);
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.06);
+}
+
+.side-panel__framework-card {
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--bg-card);
+  transition: border-color 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.side-panel__framework-card:hover {
+  border-color: var(--border-warm-light);
+}
+
+/* ─── Header ─── */
+.app-header {
+  background: linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-deep) 60%, transparent 100%);
+}
+
+/* ─── Question input ─── */
+.question-input-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.question-input-wrapper:focus-within {
+  border-color: var(--accent-gold-dim);
+  box-shadow: 0 0 0 3px rgba(154, 123, 45, 0.12);
+}
+
+/* ─── Animations ─── */
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutToRight {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.animate-slide-in {
+  animation: slideInFromRight 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-slide-out {
+  animation: slideOutToRight 0.3s ease-in;
+}
+
+/* ─── API key modal ─── */
+.api-key-modal {
+  backdrop-filter: blur(8px);
+}
