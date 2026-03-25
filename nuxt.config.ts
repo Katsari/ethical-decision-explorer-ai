@@ -64,4 +64,7 @@ export default defineNuxtConfig({
     fallback: 'light',
     classSuffix: '',
   },
+  nitro: {
+    preset: 'cloudflare_pages',
+  },
 })
