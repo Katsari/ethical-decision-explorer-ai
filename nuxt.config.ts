@@ -2,13 +2,15 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-02-19',
   devtools: { enabled: true },
-  modules: ['@nuxt/ui', '@nuxtjs/color-mode'],
+  modules: ["nitro-cloudflare-dev"],
+
   css: [
     '@vue-flow/core/dist/style.css',
     '@vue-flow/core/dist/theme-default.css',
     '@vue-flow/controls/dist/style.css',
     '~/assets/css/main.css',
   ],
+
   app: {
     head: {
       title: 'Ethical Decision Explorer',
@@ -48,6 +50,7 @@ export default defineNuxtConfig({
       ],
     },
   },
+
   icon: {
     clientBundle: {
       icons: [
@@ -59,9 +62,19 @@ export default defineNuxtConfig({
       scan: true,
     },
   },
+
   colorMode: {
     preference: 'light',
     fallback: 'light',
     classSuffix: '',
   },
+
+  nitro: {
+    preset: "cloudflare_module",
+
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true
+    }
+  }
 })
