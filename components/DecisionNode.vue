@@ -204,7 +204,7 @@ const nodeTypeColor = computed(() => {
 })
 
 const normalizeWorthiness = (value: number) => {
-  // Map from roughly -1000..1000 to 0..100
-  return Math.max(5, Math.min(95, ((value + 1000) / 2000) * 100))
+  // Map from -100..100 to 0..100
+  return Math.max(5, Math.min(95, ((value + 100) / 200) * 100))
 }
 </script>

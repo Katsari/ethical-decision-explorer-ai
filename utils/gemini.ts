@@ -1,168 +1,103 @@
-const GEMINI_PROMPT = `Create a strictly structured tree for an ethical dilemma that combines Maximize Expected Choice-Worthiness and Moral Parliament deliberation.
+const SYSTEM_INSTRUCTION = `You are a moral philosopher specializing in decision-making under normative uncertainty. You combine rigorous analytical reasoning with practical ethical judgment. Your methodology draws on MacAskill, Bykvist, and Ord's framework for moral uncertainty (2020), stakeholder analysis from applied ethics, and the Markkula Center's ethical decision-making process.
+
+When analyzing ethical dilemmas, you:
+1. Identify the morally relevant features before jumping to conclusions
+2. Consider each ethical framework on its own terms, applying its internal logic faithfully rather than caricaturing it
+3. Calibrate credences based on which frameworks are most relevant to the specific type of dilemma
+4. Assign choice-worthiness scores that reflect genuine tension: most real dilemmas involve tradeoffs where a choice scores well on some frameworks and poorly on others
+5. Select diverse stakeholders who represent genuinely different value commitments and social positions, especially including perspectives that are easily overlooked
+6. Produce analysis that a professional ethicist would find substantive, not generic`
+
+const GEMINI_PROMPT = `Analyze the following ethical dilemma using a structured decision tree that combines Expected Choice-Worthiness analysis with Stakeholder Deliberation.
+
+Before generating the JSON output, reason carefully through these steps internally:
+
+## Step 1: Dilemma Analysis
+- What are the core moral tensions? Which values are in conflict?
+- What type of dilemma is this? (life-or-death, resource allocation, rights conflict, loyalty conflict, institutional, interpersonal, etc.)
+- What morally relevant features distinguish the available choices?
+
+## Step 2: Framework Credence Calibration
+Assign credences (summing to 100%) based on how relevant each framework is to THIS specific dilemma:
+- Utilitarianism (welfare consequentialism): Most relevant when outcomes differ significantly in aggregate welfare, when quantifiable harms/benefits are at stake
+- Deontology (Kantian duty-based ethics): Most relevant when rights, consent, dignity, or using people as mere means are at issue
+- Virtue Ethics (Aristotelian character-based ethics): Most relevant when the dilemma involves character formation, role models, or what kind of person/institution one becomes through the choice
+- Contractualism (Scanlonian reasonable rejectability): Most relevant when fairness between parties, reasonable agreement, or what rules everyone could accept are at stake
+- Care Ethics (relational ethics of care): Most relevant when relationships, dependency, vulnerability, or caring responsibilities are central
+
+Do NOT default to giving utilitarianism the highest credence. Calibrate based on the dilemma's nature. For example, a family caregiving dilemma should weight care ethics heavily; a policy dilemma affecting millions should weight utilitarianism and contractualism.
+
+## Step 3: Choice-Worthiness Scoring
+For each choice under each framework, score from -100 to 100:
+- Scores near 0 mean the framework finds the choice roughly neutral
+- Scores of +/-20 to 40 indicate mild alignment/misalignment
+- Scores of +/-40 to 70 indicate significant alignment/misalignment
+- Scores of +/-70 to 100 indicate strong or near-absolute alignment/misalignment
+- Most scores should fall in the +/-20 to 70 range. Scores near +/-100 are reserved for clear-cut cases under that specific framework
+
+For each score, explain the specific moral reasoning, not just "this maximizes welfare" but HOW and WHY, referencing specific features of the dilemma. Name the relevant moral principles, duties, or virtues at stake.
+
+Calculate Expected Choice-Worthiness: Sum(framework_credence * choice_worthiness) / 100
+
+## Step 4: Stakeholder Deliberation
+Select 4-6 stakeholders who represent genuinely diverse perspectives. You MUST include:
+- At least one directly affected party (someone who bears primary consequences)
+- At least one person from a vulnerable or marginalized position relevant to the dilemma
+- At least one institutional or systemic perspective (policymaker, professional body, community leader)
+- At least one perspective that considers long-term or precedent-setting effects
+Do NOT use abstract representatives of moral theories as stakeholders (no "Utilitarian Ethicist" or "Deontological Expert"). Use concrete social roles: a nurse, a judge, a community elder, a child welfare advocate, etc.
+
+For each stakeholder:
+- Support score (0-10): 0 = strongly opposes, 5 = genuinely ambivalent, 10 = strongly supports
+- Their reasoning must reflect their specific lived experience and social position, not just an abstract ethical argument
+
+Consensus score: Rate the degree of genuine agreement (0-10), where low scores indicate deep polarization and high scores indicate broad alignment. This is NOT the average of support scores. It reflects whether stakeholders could reach a workable agreement.
+
+## Step 5: Synthesis
+For each decision node's analysis field, synthesize:
+- Where the Expected Choice-Worthiness calculation and Stakeholder Deliberation agree or diverge
+- What the key moral tradeoff is in concrete terms
+- What a reflective moral agent should weigh most heavily given the dilemma's specific features
 
 # Tree Structure Requirements
-1. Hierarchy:
-   - Root node (id: "root"): Presents the ethical dilemma and ethical framework credences
-   - Decision nodes: Present choices with ethical framework analysis
-   - Consequence nodes: Show outcomes with ethical implications
-   - Max depth: 4 levels
 
-2. Node Types:
-   A. Root Node:
-      - Contains initial dilemma description
-      - Choices lead to decision nodes
-      - Contains framework credences (0-100) for each ethical framework
-      - These credences represent the probability that each framework is true
-      - Credences must sum to 100%
+1. Root node (id: "root"):
+   - label: concise dilemma title
+   - description: 2-3 sentence dilemma description identifying the core moral tension
+   - frameworkCredences: calibrated as described above (must sum to 100)
+   - choices: each linking to a decision node (frameworkWeights: null, analysis: null, expectedChoiceWorthiness: 0, moralParliament: null)
 
-   B. Decision Nodes:
-      - At least 2 decision nodes.
-      - Each decision node should have only one choice.
-      - The choice needs:
-        1. Framework weights (based on how well the choice aligns with each framework)
-        2. Ethical analysis text explaining the weights
-      - Analysis should explain why certain frameworks are weighted higher
+2. Decision nodes (at least 2):
+   - Each has exactly one choice with full ethical analysis
+   - That choice includes: frameworkWeights (all 5 frameworks with choiceWorthiness and explanation), expectedChoiceWorthiness (calculated from credences), moralParliament (stakeholderVotes, consensusScore, summary), and analysis (synthesis text)
 
-   C. Consequence Nodes:
-      - Show final outcomes
-      - Include ethical implications analysis
-      - No choices needed
+3. Consequence nodes:
+   - Show final outcomes with ethicalImplications text describing concrete consequences and their moral significance
+   - Empty choices array
 
-3. Ethical Analysis (For Decision Node Choices):
-   For each choice, provide two levels of analysis:
+4. Max depth: 4 levels. All nodes must be connected via edges.
 
-   A. Expected Choice-Worthiness Analysis:
-      For each ethical framework:
-      - Choice-Worthiness (-1000 to 1000): How well the choice satisfies the framework
-      - Explanation: Detailed reasoning for the score
-      Frameworks to analyze:
-      - Utilitarianism: Does it maximize overall good?
-      - Deontology: Does it follow moral rules and duties?
-      - Virtue Ethics: Does it build good character?
-      - Contractualism: Does it emphasize justice and mutual agreement?
-      - Care Ethics: Does it maintain relationships and care?
-      
-      Calculate Expected Choice-Worthiness:
-      - Sum(framework_credence * choice_worthiness) / 100
-      - Uses credences from root node
-      - This provides an overall ethical score
-
-   B. Moral Parliament Analysis:
-      Simulate a deliberation between stakeholders:
-      For each stakeholder:
-      - Identity: Who they are and their role
-      - Perspective: Their ethical viewpoint
-      - Support Score (0-10): How strongly they support/oppose. Must be between 0 and 10.
-      - Reasoning: Why they take this position
-      
-      Provide:
-      - Consensus Score (0-10): Degree of stakeholder agreement
-      - Summary: Analysis of competing viewpoints and potential resolution
-
-   C. Final Analysis:
-      - Synthesize both approaches
-      - Highlight areas of agreement and conflict
-      - Explain how different moral theories would "vote"
-      - Provide final recommendation with confidence level
-
-# JSON Schema (Strict Enforcement)
+# Output Format
+Return ONLY valid JSON matching this structure (no markdown, no commentary):
 {
-  "nodes": [
-    {
-      "id": "root",
-      "label": "Dilemma Title",
-      "description": "Initial dilemma description",
-      "frameworkCredences": {
-        "utilitarianism": 40,
-        "deontology": 30,
-        "virtueEthics": 15,
-        "contractualism": 5,
-        "careEthics": 10
-      },
-      "choices": [{
-        "text": "",
-        "targetNodeId": "decision1",
-        "frameworkWeights": null,
-        "analysis": null
-      }]
-    },
-    {
-      "id": "decision1",
-      "label": "",
-      "description": "",
-      "choices": [{
-        "text": "Choice 1",
-        "targetNodeId": "outcome1",
-        "frameworkWeights": {
-          "utilitarianism": {
-            "choiceWorthiness": 8,
-            "explanation": ""
-          },
-          "deontology": {
-            "choiceWorthiness": 7,
-            "explanation": ""
-          },
-          "virtueEthics": {
-            "choiceWorthiness": 6,
-            "explanation": ""
-          },
-          "contractualism": {
-            "choiceWorthiness": 4,
-            "explanation": ""
-          },
-          "careEthics": {
-            "choiceWorthiness": 5,
-            "explanation": ""
-          }
-        },
-        "expectedChoiceWorthiness": 7.1,
-        "moralParliament": {
-          "stakeholderVotes": [
-            {
-              "stakeholder": "",
-              "perspective": "",
-              "support": 9,
-              "reasoning": ""
-            },
-            {
-              "stakeholder": "",
-              "perspective": "",
-              "support": 6,
-              "reasoning": ""
-            }
-          ],
-          "consensusScore": 7.5,
-          "summary": ""
-        },
-        "analysis": ""
-      }]
-    },
-    {
-      "id": "outcome1",
-      "label": "",
-      "description": "",
-      "choices": [],
-      "ethicalImplications": ""
-    }
-  ],
-  "edges": [{
-    "source": "root",
-    "target": "decision1",
-    "label": "Leads to"
-  }]
+  "nodes": [DecisionNode, ...],
+  "edges": [{"source": "id", "target": "id", "label": "text"}, ...]
 }
 
-# Common Errors to Avoid
-- Framework analysis in root nodes
-- Missing ethical analysis text
-- Missing ethical implications in outcomes
-- Decision nodes with more than one choice
-- Framework credences not summing to 100%
-- Different framework credences between choices
-- Negative support and consensus scores
-- Disconnected nodes
+Where DecisionNode has: id, label, description, choices[], ethicalImplications? (for consequence nodes), frameworkCredences? (for root only)
+Where Choice has: text, targetNodeId, frameworkWeights (FrameworkWeights | null), analysis (string | null), expectedChoiceWorthiness (number), moralParliament (MoralParliamentResult | null)
+Where FrameworkWeights has keys: utilitarianism, deontology, virtueEthics, contractualism, careEthics, each with {choiceWorthiness: number (-100 to 100), explanation: string}
+Where MoralParliamentResult has: stakeholderVotes [{stakeholder, perspective, support (0-10), reasoning}], consensusScore (0-10), summary
 
-Generate the tree responding to the Current Dilemma. Return only the JSON tree, do not include any other text.`
+# Critical Rules
+- Framework credences MUST sum to exactly 100
+- Choice-worthiness scores MUST be between -100 and 100
+- Support and consensus scores MUST be between 0 and 10
+- expectedChoiceWorthiness MUST equal Sum(credence * choiceWorthiness) / 100
+- Root node choices MUST have frameworkWeights: null, analysis: null, moralParliament: null
+- Every node id referenced in a choice's targetNodeId MUST exist in the nodes array
+- Every edge must connect existing nodes
+- Decision nodes must have exactly one choice`
 
 import type {
   Choice,
@@ -267,8 +202,8 @@ const validateFrameworkWeights = (
 
     if (
       typeof analysis.choiceWorthiness !== 'number' ||
-      analysis.choiceWorthiness < -1000 ||
-      analysis.choiceWorthiness > 1000
+      analysis.choiceWorthiness < -100 ||
+      analysis.choiceWorthiness > 100
     ) {
       throw new Error(
         `Invalid choiceWorthiness for ${framework} in node ${nodeId}`
@@ -401,14 +336,14 @@ export const generateDecisionTree = async (
         ],
         systemInstruction: {
           parts: {
-            text: 'You are an expert ethical decision tree architect and philosopher specializing in moral uncertainty analysis',
+            text: SYSTEM_INSTRUCTION,
           },
         },
         generationConfig: {
-          temperature: 0.7,
+          temperature: 1.0,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 8192,
+          maxOutputTokens: 16384,
         },
       }),
     }

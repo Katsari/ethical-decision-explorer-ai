@@ -81,32 +81,32 @@ export const nodes: Node[] = [
           targetNodeId: 'outcome1',
           frameworkWeights: {
             utilitarianism: {
-              choiceWorthiness: 200,
+              choiceWorthiness: 20,
               explanation:
                 'Potentially saves more years of life (1 child vs. multiple elderly), maximizing overall well-being in terms of quantity of life saved. Assumes elderly have fewer remaining years.',
             },
             deontology: {
-              choiceWorthiness: -300,
+              choiceWorthiness: -30,
               explanation:
-                'Intentionally causing harm, even to save others, can be seen as violating a duty not to kill.  May be seen as using the elderly as a means to an end (saving the child).',
+                'Intentionally causing harm, even to save others, can be seen as violating a duty not to kill. May be seen as using the elderly as a means to an end (saving the child).',
             },
             virtueEthics: {
-              choiceWorthiness: -100,
+              choiceWorthiness: -10,
               explanation:
-                "Might be seen as less virtuous to actively direct harm towards any group, even if for a 'greater good'.  Could be seen as a difficult but necessary action in a tragic situation, showing practical wisdom but lacking compassion in the act itself.",
+                "Might be seen as less virtuous to actively direct harm towards any group, even if for a 'greater good'. Could be seen as a difficult but necessary action in a tragic situation, showing practical wisdom but lacking compassion in the act itself.",
             },
             contractualism: {
-              choiceWorthiness: -200,
+              choiceWorthiness: -20,
               explanation:
-                'Could violate a social contract to protect vulnerable populations.  While all lives are valued, actively choosing to harm a group, even if statistically older, raises questions of fairness and equal protection.',
+                'Could violate a social contract to protect vulnerable populations. While all lives are valued, actively choosing to harm a group, even if statistically older, raises questions of fairness and equal protection.',
             },
             careEthics: {
-              choiceWorthiness: -400,
+              choiceWorthiness: -40,
               explanation:
-                'Severely damages relationships and care for the elderly population.  Prioritizing the young child over the elderly might be seen as devaluing the lives and contributions of older individuals, breaking bonds of intergenerational care.',
+                'Severely damages relationships and care for the elderly population. Prioritizing the young child over the elderly might be seen as devaluing the lives and contributions of older individuals, breaking bonds of intergenerational care.',
             },
           },
-          expectedChoiceWorthiness: -38.5,
+          expectedChoiceWorthiness: 0,
           moralParliament: {
             stakeholderVotes: [
               {
@@ -167,32 +167,32 @@ export const nodes: Node[] = [
           targetNodeId: 'outcome2',
           frameworkWeights: {
             utilitarianism: {
-              choiceWorthiness: -600,
+              choiceWorthiness: -60,
               explanation:
-                'Results in the death of a young child, potentially losing many years of life and future contributions.  Reduces overall well-being significantly compared to hitting pedestrians.',
+                'Results in the death of a young child, potentially losing many years of life and future contributions. Reduces overall well-being significantly compared to hitting pedestrians.',
             },
             deontology: {
-              choiceWorthiness: -200,
+              choiceWorthiness: -20,
               explanation:
-                'While tragic, staying on course might be seen as less of a direct intentional act of harm compared to actively swerving to hit someone.  However, failing to act to minimize harm can also be seen as a deontological failure.',
+                'While tragic, staying on course might be seen as less of a direct intentional act of harm compared to actively swerving to hit someone. However, failing to act to minimize harm can also be seen as a deontological failure.',
             },
             virtueEthics: {
-              choiceWorthiness: -500,
+              choiceWorthiness: -50,
               explanation:
                 "Failing to take action to save a life, especially a child's, could be seen as lacking compassion and practical wisdom. A virtuous agent would likely seek to minimize harm, even if imperfectly.",
             },
             contractualism: {
-              choiceWorthiness: -400,
+              choiceWorthiness: -40,
               explanation:
-                'Violates the implicit social contract to protect vulnerable individuals, especially children.  Society has a strong obligation to safeguard the young and innocent.',
+                'Violates the implicit social contract to protect vulnerable individuals, especially children. Society has a strong obligation to safeguard the young and innocent.',
             },
             careEthics: {
-              choiceWorthiness: -800,
+              choiceWorthiness: -80,
               explanation:
-                "Devastating impact on care relationships, especially for the child's family and community.  Failing to protect a child represents a profound failure of care and responsibility.",
+                "Devastating impact on care relationships, especially for the child's family and community. Failing to protect a child represents a profound failure of care and responsibility.",
             },
           },
-          expectedChoiceWorthiness: -505,
+          expectedChoiceWorthiness: -50,
           moralParliament: {
             stakeholderVotes: [
               {

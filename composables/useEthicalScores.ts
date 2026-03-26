@@ -24,16 +24,16 @@ export function useEthicalScores() {
     frameworkHexMap[name] || '#57534e'
 
   const getChoiceWorthinessColor = (value: number) => {
-    if (value >= 500) return 'green'
+    if (value >= 50) return 'green'
     if (value >= 0) return 'emerald'
-    if (value >= -500) return 'yellow'
+    if (value >= -50) return 'yellow'
     return 'red'
   }
 
   const getWorthinessHex = (value: number): string => {
-    if (value >= 200) return '#2d7a2d'
+    if (value >= 20) return '#2d7a2d'
     if (value >= 0) return '#9a7b2d'
-    if (value >= -300) return '#b06820'
+    if (value >= -30) return '#b06820'
     return '#b83b3b'
   }
 

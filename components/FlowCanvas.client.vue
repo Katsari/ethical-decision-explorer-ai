@@ -51,13 +51,17 @@ const nodeTypes: Record<string, Component> = {
   decision: markRaw(DecisionNode),
 }
 
+const fitViewOptions = computed(() => ({
+  padding: window.innerWidth < 768 ? 0.3 : 0.15,
+}))
+
 onInit(() => {
-  fitView()
+  fitView(fitViewOptions.value)
 })
 
 onNodesChange((changes) => {
   if (changes.length > 2) {
-    fitView()
+    fitView(fitViewOptions.value)
   }
 })
 

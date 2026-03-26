@@ -6,7 +6,7 @@
           autoresize
           id="question"
           v-model="question"
-          placeholder="Pose your ethical dilemma..."
+          :placeholder="placeholderText"
           class="flex-1 no-scrollbar font-body"
           variant="none"
           :rows="1"
@@ -42,6 +42,18 @@ const emit = defineEmits<{
 }>()
 
 const question = ref('')
+const isMobile = ref(false)
+
+const placeholderText = computed(() =>
+  isMobile.value ? 'Ethical dilemma...' : 'Pose your ethical dilemma...'
+)
+
+onMounted(() => {
+  const check = () => { isMobile.value = window.innerWidth < 640 }
+  check()
+  window.addEventListener('resize', check)
+  onUnmounted(() => window.removeEventListener('resize', check))
+})
 
 const handleSubmit = async (e: Event) => {
   e.preventDefault()

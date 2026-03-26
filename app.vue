@@ -5,7 +5,7 @@
       <div class="flex flex-col md:flex-row items-center gap-4 py-3 px-5">
         <!-- Logo + Name + GitHub -->
         <div
-          class="flex items-center w-full md:w-auto justify-between md:justify-start self-start"
+          class="flex items-center w-full md:w-auto justify-between md:justify-start"
         >
           <div class="flex items-center gap-3">
             <img
@@ -33,7 +33,7 @@
         </div>
 
         <!-- Question Interface -->
-        <div class="w-full flex-1 flex items-center gap-3">
+        <div class="w-full flex-1 flex items-center gap-5">
           <QuestionInterface
             :is-loading="isLoading"
             @submit="handleQuestionSubmit"
@@ -130,6 +130,15 @@ const showSidePanel = ref(false)
 const showApiKeyForm = ref(false)
 const pendingQuestion = ref<string | null>(null)
 const showWelcome = ref(true)
+
+// Re-center tree when welcome overlay dismisses (header appears, changing canvas size)
+watch(showWelcome, (val) => {
+  if (!val) {
+    nextTick(() => {
+      setTimeout(() => fitView({ padding: 0.15 }), 150)
+    })
+  }
+})
 
 // Set initial nodes and edges
 const nodes = ref<Node[]>(scenarioNodes)
